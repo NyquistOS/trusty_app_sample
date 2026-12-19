@@ -30,6 +30,11 @@ MODULE_SRCS := \
 
 ifeq (true,$(call TOBOOL,$(WITH_FAKE_HWKEY)))
 MODULE_SRCS += $(LOCAL_DIR)/hwkey_srv_fake_provider.c
+else
+# Real MediaTek MT6765 provider: roots key derivation in the BL31 device key,
+# fetched through the kernel smc service (needs lib/smc).
+MODULE_SRCS += $(LOCAL_DIR)/hwkey_srv_mtk_provider.c
+MTK_HWKEY_PROVIDER := true
 endif
 
 MODULE_LIBRARY_DEPS := \
@@ -40,6 +45,12 @@ MODULE_LIBRARY_DEPS := \
 	trusty/user/base/lib/rng \
 	trusty/user/base/lib/system_state \
 	trusty/user/base/lib/tipc \
+
+ifeq (true,$(call TOBOOL,$(MTK_HWKEY_PROVIDER)))
+MODULE_LIBRARY_DEPS += \
+	trusty/user/base/lib/smc \
+
+endif
 
 ifneq ($(APPLOADER_SIGN_PUBLIC_KEY_0_FILE),)
 MODULE_COMPILEFLAGS += \
